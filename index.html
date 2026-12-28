@@ -1,0 +1,1942 @@
+```html
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#081124" />
+  <title>Секретные миссии 2027</title>
+  <style>
+    /* =========================================================
+       DESIGN TOKENS & RESET (100% OFFLINE / SYSTEM FONTS)
+       ========================================================= */
+    :root {
+      --bg-top: #081124;
+      --bg-bottom: #0f203c;
+      --glass: rgba(16, 30, 56, 0.72);
+      --glass-strong: rgba(20, 38, 68, 0.88);
+      --glass-border: rgba(245, 197, 66, 0.22);
+      --border-soft: rgba(255, 255, 255, 0.1);
+      --gold: #f5c542;
+      --gold-deep: #d9a324;
+      --gold-bg: rgba(245, 197, 66, 0.14);
+      --emerald: #34d399;
+      --emerald-bg: rgba(52, 211, 153, 0.16);
+      --emerald-border: rgba(52, 211, 153, 0.38);
+      --red: #f87171;
+      --red-bg: rgba(248, 113, 113, 0.15);
+      --red-border: rgba(248, 113, 113, 0.36);
+      --text: #f4f7fb;
+      --muted: #9eb1c8;
+      --dim: #6c819c;
+      --radius-xl: 20px;
+      --radius-lg: 14px;
+      --radius-md: 12px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: linear-gradient(165deg, var(--bg-top) 0%, #0b1933 48%, var(--bg-bottom) 100%);
+      background-attachment: fixed;
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 16px;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    h1, h2, h3, p {
+      margin: 0;
+    }
+
+    button {
+      font-family: inherit;
+      border: none;
+      outline: none;
+      cursor: pointer;
+      color: inherit;
+      background: transparent;
+      transition: transform 0.12s ease, opacity 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    button:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    /* =========================================================
+       FALLING SNOW CANVAS
+       ========================================================= */
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* =========================================================
+       APP CONTAINER
+       ========================================================= */
+    .app {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 440px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      padding: calc(14px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* =========================================================
+       1. START SCREEN
+       ========================================================= */
+    .start-screen {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 20px;
+      padding: 10px 0;
+      animation: fadeUp 0.25s ease;
+    }
+
+    .start-header {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .start-badge {
+      align-self: center;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--gold);
+      background: var(--gold-bg);
+      border: 1px solid var(--glass-border);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 4px;
+    }
+
+    .start-title {
+      font-size: 27px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+      color: var(--text);
+    }
+
+    .start-sub {
+      font-size: 15px;
+      color: var(--muted);
+    }
+
+    .players-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .player-btn {
+      min-height: 76px;
+      padding: 14px 12px;
+      border-radius: var(--radius-xl);
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+    }
+
+    .player-btn:hover {
+      background: var(--glass-strong);
+      border-color: rgba(245, 197, 66, 0.45);
+    }
+
+    .player-btn-name {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .player-btn-score {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--emerald);
+      background: var(--emerald-bg);
+      border: 1px solid var(--emerald-border);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .btn-rules-start {
+      width: 100%;
+      min-height: 52px;
+      padding: 13px 16px;
+      border-radius: var(--radius-lg);
+      background: var(--gold-bg);
+      border: 1px solid var(--glass-border);
+      color: var(--gold);
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    /* Collapsed Party Settings Accordion */
+    .party-accordion {
+      margin-top: auto;
+      padding-top: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .accordion-toggle {
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      color: var(--dim);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .accordion-toggle:hover {
+      color: var(--muted);
+    }
+
+    .accordion-body {
+      width: 100%;
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      animation: fadeUp 0.18s ease;
+    }
+
+    .accordion-label {
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .code-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .code-input {
+      flex: 1;
+      min-height: 46px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: rgba(8, 17, 36, 0.85);
+      border: 1px solid var(--glass-border);
+      color: var(--gold);
+      font-size: 16px; /* >=16px prevents iOS zoom */
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      text-align: center;
+      outline: none;
+    }
+
+    .btn-save-code {
+      min-height: 46px;
+      padding: 0 16px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, var(--gold) 0%, var(--gold-deep) 100%);
+      color: #081124;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .btn-copy-link {
+      width: 100%;
+      min-height: 46px;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-soft);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    /* =========================================================
+       2. PLAYER GAME SCREEN
+       ========================================================= */
+    .game-screen {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      animation: fadeUp 0.22s ease;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .switch-player-btn {
+      min-height: 44px;
+      padding: 8px 13px;
+      border-radius: 999px;
+      background: var(--glass);
+      border: 1px solid var(--border-soft);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .switch-icon {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--glass);
+      border: 1px solid var(--border-soft);
+      font-size: 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .results-pill-btn {
+      min-height: 44px;
+      padding: 8px 13px;
+      border-radius: 999px;
+      background: var(--gold-bg);
+      border: 1px solid var(--glass-border);
+      color: var(--gold);
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    /* Status Strip */
+    .status-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 2px 2px;
+    }
+
+    .reserve-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-soft);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .reserve-pill.used {
+      color: var(--dim);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 8px rgba(245, 197, 66, 0.7);
+      flex-shrink: 0;
+    }
+
+    .reserve-pill.used .dot {
+      background: var(--dim);
+      box-shadow: none;
+    }
+
+    .score-display {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--gold);
+      white-space: nowrap;
+    }
+
+    .score-display.negative {
+      color: var(--red);
+    }
+
+    /* Mission Cards */
+    .cards-stack {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .mission-card {
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-xl);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.32);
+      animation: cardIn 0.22s ease;
+    }
+
+    .mission-cat {
+      align-self: flex-start;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(245, 197, 66, 0.12);
+      color: var(--gold);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .mission-text {
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 1.48;
+      color: var(--text);
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn-done {
+      flex: 1;
+      min-height: 52px;
+      padding: 12px 16px;
+      border-radius: var(--radius-lg);
+      background: var(--emerald-bg);
+      border: 1px solid var(--emerald-border);
+      color: var(--emerald);
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .btn-more {
+      width: 52px;
+      height: 52px;
+      flex-shrink: 0;
+      border-radius: var(--radius-lg);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-soft);
+      color: var(--muted);
+      font-size: 19px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Highlighted Bonus / Finished Cards */
+    .special-card {
+      background: linear-gradient(155deg, rgba(245, 197, 66, 0.16) 0%, var(--glass) 100%);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(245, 197, 66, 0.4);
+      border-radius: var(--radius-xl);
+      padding: 26px 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.34);
+      animation: cardIn 0.24s ease;
+    }
+
+    .special-card.finished {
+      background: var(--glass);
+      border-color: var(--border-soft);
+    }
+
+    .special-emoji {
+      font-size: 40px;
+      line-height: 1;
+    }
+
+    .special-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .special-card.finished .special-title {
+      color: var(--text);
+    }
+
+    .special-desc {
+      font-size: 15px;
+      color: var(--muted);
+      line-height: 1.45;
+      max-width: 320px;
+    }
+
+    .btn-gold {
+      width: 100%;
+      min-height: 52px;
+      padding: 13px 18px;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(135deg, var(--gold) 0%, var(--gold-deep) 100%);
+      color: #081124;
+      font-size: 16px;
+      font-weight: 800;
+      box-shadow: 0 8px 20px rgba(245, 197, 66, 0.24);
+    }
+
+    /* Sticky Bottom Action Area */
+    .bottom-sticky {
+      position: sticky;
+      bottom: 0;
+      margin-top: auto;
+      padding-top: 12px;
+      padding-bottom: 4px;
+      background: linear-gradient(to top, rgba(15, 32, 60, 0.96) 65%, rgba(15, 32, 60, 0));
+    }
+
+    .btn-accuse {
+      width: 100%;
+      min-height: 52px;
+      padding: 13px 16px;
+      border-radius: var(--radius-lg);
+      background: var(--glass-strong);
+      border: 1px solid var(--glass-border);
+      color: var(--gold);
+      font-size: 15px;
+      font-weight: 700;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3);
+    }
+
+    /* =========================================================
+       3. RESULTS SCREEN
+       ========================================================= */
+    .results-screen {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      animation: fadeUp 0.22s ease;
+    }
+
+    .results-hero {
+      background: linear-gradient(155deg, rgba(245, 197, 66, 0.16) 0%, var(--glass) 100%);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-xl);
+      padding: 22px 18px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .results-player-name {
+      font-size: 14px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+    }
+
+    .results-score-big {
+      font-size: 40px;
+      font-weight: 800;
+      color: var(--gold);
+      line-height: 1.1;
+    }
+
+    .results-score-big.negative {
+      color: var(--red);
+    }
+
+    .results-breakdown {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .section-hint {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .results-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .result-card {
+      width: 100%;
+      min-height: 52px;
+      padding: 14px;
+      border-radius: var(--radius-lg);
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      text-align: left;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 15px;
+      line-height: 1.42;
+    }
+
+    .result-card .r-mark {
+      color: var(--emerald);
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .result-card .r-pts {
+      margin-left: auto;
+      padding-left: 8px;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--emerald);
+      flex-shrink: 0;
+    }
+
+    .result-card.unconfirmed {
+      opacity: 0.52;
+      background: rgba(255, 255, 255, 0.03);
+      border-color: var(--border-soft);
+    }
+
+    .result-card.unconfirmed .r-text {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .result-card.unconfirmed .r-mark,
+    .result-card.unconfirmed .r-pts {
+      color: var(--dim);
+    }
+
+    .muted-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .muted-item {
+      padding: 11px 13px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid var(--border-soft);
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .muted-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .muted-tag.skipped {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--muted);
+    }
+
+    .muted-tag.caught {
+      background: var(--red-bg);
+      color: var(--red);
+    }
+
+    .results-actions {
+      margin-top: auto;
+      padding-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-secondary {
+      width: 100%;
+      min-height: 50px;
+      padding: 12px 16px;
+      border-radius: var(--radius-lg);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-soft);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .btn-danger-link {
+      align-self: center;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--red);
+      opacity: 0.85;
+    }
+
+    /* =========================================================
+       MODALS & BOTTOM SHEETS
+       ========================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(4, 9, 20, 0.78);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      animation: fadeIn 0.16s ease;
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 440px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      background: #101e38;
+      border-top: 1px solid var(--glass-border);
+      border-radius: 24px 24px 0 0;
+      padding: 16px 18px calc(24px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      animation: sheetUp 0.2s ease;
+    }
+
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 4px;
+    }
+
+    .sheet-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .sheet-sub {
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: -4px;
+    }
+
+    .sheet-close {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--muted);
+      font-size: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .sheet-option {
+      width: 100%;
+      min-height: 56px;
+      padding: 13px 16px;
+      border-radius: var(--radius-lg);
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid var(--border-soft);
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .sheet-option.gold {
+      background: var(--gold-bg);
+      border-color: var(--glass-border);
+    }
+
+    .sheet-option.emerald {
+      background: var(--emerald-bg);
+      border-color: var(--emerald-border);
+    }
+
+    .sheet-option.danger {
+      background: var(--red-bg);
+      border-color: var(--red-border);
+    }
+
+    .opt-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .sheet-option.gold .opt-title { color: var(--gold); }
+    .sheet-option.emerald .opt-title { color: var(--emerald); }
+    .sheet-option.danger .opt-title { color: var(--red); }
+
+    .opt-sub {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* Rules Blocks */
+    .rule-block {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .rule-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .rule-text {
+      font-size: 14px;
+      color: var(--text);
+      line-height: 1.46;
+    }
+
+    .rule-text strong {
+      color: var(--gold);
+    }
+
+    /* =========================================================
+       MASK MODE (LIVE DIGITAL CLOCK)
+       ========================================================= */
+    .mask-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: radial-gradient(circle at 50% 25%, #12294d 0%, #050b18 78%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: pointer;
+    }
+
+    .mask-year {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--gold);
+      opacity: 0.9;
+    }
+
+    .mask-time {
+      font-size: 58px;
+      font-weight: 300;
+      letter-spacing: 2px;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mask-date {
+      font-size: 16px;
+      color: var(--muted);
+      text-transform: capitalize;
+    }
+
+    .mask-hint {
+      position: absolute;
+      bottom: calc(28px + env(safe-area-inset-bottom));
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.42);
+    }
+
+    /* =========================================================
+       FLOATING UNDO TOAST
+       ========================================================= */
+    .toast {
+      position: fixed;
+      bottom: calc(22px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      z-index: 90;
+      background: #16294a;
+      border: 1px solid var(--glass-border);
+      color: var(--text);
+      padding: 12px 16px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      max-width: calc(100vw - 28px);
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast-undo {
+      color: var(--gold);
+      font-size: 14px;
+      font-weight: 800;
+      padding: 4px 6px;
+    }
+
+    /* =========================================================
+       ANIMATIONS
+       ========================================================= */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes cardIn {
+      from { opacity: 0; transform: scale(0.97) translateY(6px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes sheetUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <!-- Subtle Falling Snow Canvas -->
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+  <div class="app">
+    <!-- =====================================================
+         1. START SCREEN
+         ===================================================== -->
+    <section id="screen-start" class="start-screen">
+      <header class="start-header">
+        <span class="start-badge">🎄 Новый год 2027</span>
+        <h1 class="start-title">Секретные миссии 2027</h1>
+        <p class="start-sub">Выбери своё имя, чтобы получить задания</p>
+      </header>
+
+      <div id="players-grid" class="players-grid"></div>
+
+      <button id="btn-start-rules" type="button" class="btn-rules-start">
+        📖 Правила игры
+      </button>
+
+      <!-- Collapsed Party Settings Accordion -->
+      <div class="party-accordion">
+        <button id="btn-toggle-party" type="button" class="accordion-toggle">
+          <span>⚙️ Настройки партии</span>
+          <span id="party-chevron">▾</span>
+        </button>
+
+        <div id="party-accordion-body" class="accordion-body hidden">
+          <div class="accordion-label">
+            <span>Код партии (одинаковый у всех)</span>
+            <strong id="party-code-badge" style="color:var(--gold);">2027</strong>
+          </div>
+          <div class="code-row">
+            <input id="input-party-code" type="text" class="code-input" maxlength="12" value="2027" autocomplete="off" />
+            <button id="btn-save-code" type="button" class="btn-save-code">Ок</button>
+          </div>
+          <button id="btn-copy-invite" type="button" class="btn-copy-link">
+            🔗 Скопировать ссылку для гостей
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         2. PLAYER GAME SCREEN
+         ===================================================== -->
+    <section id="screen-game" class="game-screen hidden">
+      <header class="top-bar">
+        <button id="btn-switch-player" type="button" class="switch-player-btn" aria-label="Сменить игрока">
+          <span id="label-player-name">Костя</span>
+          <span class="switch-icon">⇄</span>
+        </button>
+
+        <div class="top-actions">
+          <button id="btn-mask" type="button" class="icon-btn" aria-label="Режим маскировки">👁️</button>
+          <button id="btn-game-rules" type="button" class="icon-btn" aria-label="Правила игры">📖</button>
+          <button id="btn-open-results" type="button" class="results-pill-btn">🏆 Итоги</button>
+        </div>
+      </header>
+
+      <div class="status-strip">
+        <div id="reserve-pill" class="reserve-pill">
+          <span class="dot"></span>
+          <span id="reserve-label">Запасная миссия: есть (1)</span>
+        </div>
+        <div id="score-display" class="score-display">Счёт: 0</div>
+      </div>
+
+      <main id="cards-stack" class="cards-stack"></main>
+
+      <div class="bottom-sticky">
+        <button id="btn-open-accuse" type="button" class="btn-accuse">
+          🔍 Разоблачить игрока (осталось 2 из 2)
+        </button>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         3. RESULTS SCREEN
+         ===================================================== -->
+    <section id="screen-results" class="results-screen hidden">
+      <div class="results-hero">
+        <div id="res-player-name" class="results-player-name">Костя</div>
+        <div id="res-score-big" class="results-score-big">0 баллов</div>
+        <div id="res-breakdown" class="results-breakdown">Миссии: +0  •  Разоблачения: 0</div>
+      </div>
+
+      <div>
+        <div class="section-title">Выполненные миссии</div>
+        <div class="section-hint">Нажми на миссию, чтобы вычеркнуть, если никто не подтвердил</div>
+      </div>
+
+      <div id="res-completed-list" class="results-list"></div>
+
+      <div id="res-other-wrap" class="hidden">
+        <div class="section-title" style="margin-bottom:8px; color:var(--muted); font-size:14px;">Пропущено и провалено</div>
+        <div id="res-other-list" class="muted-list"></div>
+      </div>
+
+      <div class="results-actions">
+        <button id="btn-copy-score" type="button" class="btn-gold">📋 Скопировать счёт в чат</button>
+        <button id="btn-back-to-game" type="button" class="btn-secondary">← Вернуться к миссиям</button>
+        <button id="btn-open-reset" type="button" class="btn-danger-link">Сбросить мой прогресс</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- =====================================================
+       MASK MODE OVERLAY
+       ===================================================== -->
+  <div id="mask-overlay" class="mask-overlay hidden">
+    <div class="mask-year">Новый год 2027</div>
+    <div id="mask-time" class="mask-time">00:00:00</div>
+    <div id="mask-date" class="mask-date">31 декабря</div>
+    <div class="mask-hint">Нажми в любом месте, чтобы вернуться</div>
+  </div>
+
+  <!-- =====================================================
+       FLOATING UNDO TOAST
+       ========================================================= -->
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <span id="toast-msg"></span>
+    <button id="toast-undo" type="button" class="toast-undo hidden">Отменить</button>
+  </div>
+
+  <!-- =====================================================
+       MODAL: CARD OPTIONS (✕)
+       ===================================================== -->
+  <div id="modal-card" class="modal-backdrop hidden">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div class="sheet-title">Что сделать с миссией?</div>
+        <button type="button" class="sheet-close" data-close-modal aria-label="Закрыть">✕</button>
+      </div>
+      <button id="btn-card-skip" type="button" class="sheet-option gold">
+        <span id="skip-opt-title" class="opt-title">🔄 Пропустить и взять 3-ю</span>
+        <span id="skip-opt-sub" class="opt-sub">Эта миссия уйдёт в пропуск, сразу откроется запасная</span>
+      </button>
+      <button id="btn-card-caught" type="button" class="sheet-option danger">
+        <span class="opt-title">😳 Меня спалили (0 баллов)</span>
+        <span class="opt-sub">Соперник угадал суть — карта сгорает без замены</span>
+      </button>
+      <button type="button" class="btn-secondary" data-close-modal>Отмена</button>
+    </div>
+  </div>
+
+  <!-- =====================================================
+       MODAL: ACCUSE PLAYER
+       ===================================================== -->
+  <div id="modal-accuse" class="modal-backdrop hidden">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div class="sheet-title">🔍 Разоблачить игрока</div>
+        <button type="button" class="sheet-close" data-close-modal aria-label="Закрыть">✕</button>
+      </div>
+      <p class="sheet-sub">Назови вслух суть миссии подозреваемого</p>
+      <button id="btn-accuse-success" type="button" class="sheet-option emerald">
+        <span class="opt-title">✓ Угадал (+1 балл)</span>
+        <span class="opt-sub">Попал по смыслу — его карта сгорает</span>
+      </button>
+      <button id="btn-accuse-fail" type="button" class="sheet-option danger">
+        <span class="opt-title">✕ Ошибся (−1 балл)</span>
+        <span class="opt-sub">Не угадал — попытка сгорает</span>
+      </button>
+      <button type="button" class="btn-secondary" data-close-modal>Отмена</button>
+    </div>
+  </div>
+
+  <!-- =====================================================
+       MODAL: RULES (4 SHORT BLOCKS)
+       ===================================================== -->
+  <div id="modal-rules" class="modal-backdrop hidden">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div class="sheet-title">📖 Правила игры</div>
+        <button type="button" class="sheet-close" data-close-modal aria-label="Закрыть">✕</button>
+      </div>
+
+      <div class="rule-block">
+        <div class="rule-title">1. Суть</div>
+        <div class="rule-text">
+          У тебя 2 секретные миссии на вечер и 1 запасная. Выполняй их незаметно в обычном общении — прямые просьбы («скажи слово Х», «сделай Y») запрещены.
+        </div>
+      </div>
+
+      <div class="rule-block">
+        <div class="rule-title">2. Третья миссия</div>
+        <div class="rule-text">
+          Запасную 3-ю миссию можно взять один раз — либо вместо пропущенной, либо как бонус после выполнения первых двух.
+        </div>
+      </div>
+
+      <div class="rule-block">
+        <div class="rule-title">3. Разоблачения (2 попытки)</div>
+        <div class="rule-text">
+          Подозреваешь кого-то — назови вслух, что именно он пытается сделать. Угадал: тебе <strong>+1 балл</strong>, его миссия сгорает. Ошибся: тебе <strong>−1 балл</strong>.
+        </div>
+      </div>
+
+      <div class="rule-block">
+        <div class="rule-title">4. Итоги и победитель</div>
+        <div class="rule-text">
+          В оговорённое время (например, в 02:00) все открывают «Итоги» и зачитывают выполненные миссии. Каждая миссия, которую подтвердил хотя бы один гость, даёт <strong>+2 балла</strong>. Побеждает игрок с наибольшим счётом. Невыполненные карты сгорают без штрафа.
+        </div>
+      </div>
+
+      <button type="button" class="btn-gold" data-close-modal>Понятно, погнали!</button>
+    </div>
+  </div>
+
+  <!-- =====================================================
+       MODAL: CONFIRM RESET PROGRESS
+       ===================================================== -->
+  <div id="modal-reset" class="modal-backdrop hidden">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div class="sheet-title">Сбросить прогресс?</div>
+        <button type="button" class="sheet-close" data-close-modal aria-label="Закрыть">✕</button>
+      </div>
+      <p class="sheet-sub">Твои выполненные миссии и очки для текущей партии обнулятся, а стартовые карты вернутся на место.</p>
+      <button id="btn-confirm-reset" type="button" class="sheet-option danger">
+        <span class="opt-title">Да, сбросить мой прогресс</span>
+      </button>
+      <button type="button" class="btn-secondary" data-close-modal>Отмена</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================================
+         1. PLAYERS & EXACT 40 MISSIONS (4 CATEGORIES x 10)
+         ========================================================= */
+      const PLAYERS = ['Костя', 'Коля', 'Егор', 'Аня', 'Таня', 'Оксана'];
+
+      const CATEGORIES = [
+        'Слово-триггер',
+        'Тема и спор',
+        'Действие других',
+        'Диверсия'
+      ];
+
+      const MISSIONS = [
+        // Category 1 — Слово-триггер (1-10)
+        { id: 1, cat: 'Слово-триггер', text: 'Добиться, чтобы кто-нибудь произнёс слово «капибара».' },
+        { id: 2, cat: 'Слово-триггер', text: 'Добиться, чтобы кто-нибудь назвал любое насекомое (комар, таракан, кузнечик и т.д.).' },
+        { id: 3, cat: 'Слово-триггер', text: 'Добиться, чтобы кто-нибудь упомянул любой город из Сибири.' },
+        { id: 4, cat: 'Слово-триггер', text: 'Добиться, чтобы кто-нибудь произнёс слово «перфоратор» или «бензопила».' },
+        { id: 5, cat: 'Слово-триггер', text: 'Добиться, чтобы кто-нибудь назвал примерный вес или длину любого предмета на столе (в граммах или сантиметрах).' },
+        { id: 6, cat: 'Слово-триггер', text: 'Добиться, чтобы кто-нибудь произнёс имя любого персонажа из мультфильма.' },
+        { id: 7, cat: 'Слово-триггер', text: 'Добиться, чтобы кто-нибудь при тебе постучал по дереву или сплюнул через левое плечо.' },
+        { id: 8, cat: 'Слово-триггер', text: 'Добиться, чтобы кто-нибудь назвал точный год любого исторического события (кроме 2026 и 2027).' },
+        { id: 9, cat: 'Слово-триггер', text: 'Добиться, чтобы кто-нибудь произнёс слово «ананас» не в контексте еды.' },
+        { id: 10, cat: 'Слово-триггер', text: 'Добиться, чтобы кто-нибудь именно пропел вслух минимум одну строчку из любой песни.' },
+
+        // Category 2 — Тема и спор (11-20)
+        { id: 11, cat: 'Тема и спор', text: 'Запустить спор, кто победит в схватке: медведь или горилла (либо любые два других зверя).' },
+        { id: 12, cat: 'Тема и спор', text: 'Запустить серьёзное обсуждение, за какую сумму присутствующие готовы побриться налысо прямо сейчас.' },
+        { id: 13, cat: 'Тема и спор', text: 'Вывести разговор на обсуждение стоимости аренды или покупки вертолёта, яхты или частного самолёта.' },
+        { id: 14, cat: 'Тема и спор', text: 'Заставить компанию обсудить, кто за что отвечал бы, если бы вы попали на необитаемый остров.' },
+        { id: 15, cat: 'Тема и спор', text: 'Добиться, чтобы минимум двое человек рассказали про самые странные сны, которые им снились.' },
+        { id: 16, cat: 'Тема и спор', text: 'Вывести разговор на обсуждение школьных прозвищ или самых нелепых оценок в аттестате.' },
+        { id: 17, cat: 'Тема и спор', text: 'Запустить спор о том, как правильно чистить мандарин или резать оливье.' },
+        { id: 18, cat: 'Тема и спор', text: 'Запустить спор, кто из сидящих за столом первым бы погиб, а кто выжил в фильме ужасов или при зомби-апокалипсисе.' },
+        { id: 19, cat: 'Тема и спор', text: 'Запустить обсуждение любой теории заговора (Луна, плоская Земля, рептилоиды) минимум на пару минут.' },
+        { id: 20, cat: 'Тема и спор', text: 'Вывести разговор на то, какой самый глупый или странный закон каждый бы ввёл, стань он президентом.' },
+
+        // Category 3 — Действие других (21-30)
+        { id: 21, cat: 'Действие других', text: 'Сделать так, чтобы кто-нибудь сам потрогал твою одежду (пощупал ткань, поправил воротник, стряхнул пылинку) без твоей просьбы.' },
+        { id: 22, cat: 'Действие других', text: 'Добиться, чтобы кто-нибудь дал тебе «пять» сразу двумя руками.' },
+        { id: 23, cat: 'Действие других', text: 'Уговорить кого-нибудь показать последнее фото или скриншот в его телефоне.' },
+        { id: 24, cat: 'Действие других', text: 'Добиться, чтобы кто-нибудь почистил для тебя мандарин (прямо просить «почисти мне» запрещено).' },
+        { id: 25, cat: 'Действие других', text: 'Сделать так, чтобы минимум двое человек одновременно посмотрели на потолок или в окно.' },
+        { id: 26, cat: 'Действие других', text: 'Добиться, чтобы кто-нибудь сам предложил попробовать еду из своей тарелки.' },
+        { id: 27, cat: 'Действие других', text: 'Уговорить кого-нибудь сделать с тобой селфи с максимально серьёзными лицами (без улыбок).' },
+        { id: 28, cat: 'Действие других', text: 'Сделать так, чтобы кто-нибудь сам потрогал твой лоб, померил пульс или проверил, холодные ли у тебя руки.' },
+        { id: 29, cat: 'Действие других', text: 'Сделать так, чтобы кто-нибудь повторил за тобой фразу или тост слово в слово.' },
+        { id: 30, cat: 'Действие других', text: 'Добиться, чтобы кто-нибудь сравнил с тобой размер ладоней или измерил что-то на столе подручным предметом.' },
+
+        // Category 4 — Диверсия (31-40)
+        { id: 31, cat: 'Диверсия', text: 'Убедить хотя бы одного человека, что в 2027 году ты всерьёз планируешь завести экзотическое животное (енота, игуану, мини-пига).' },
+        { id: 32, cat: 'Диверсия', text: 'Поменяться стулом с кем-нибудь из гостей и спокойно просидеть на новом месте минимум 10 минут.' },
+        { id: 33, cat: 'Диверсия', text: 'Произнести тост, вставив в него неуместное слово («шлакоблок», «карбюратор» или «инфузория»), так, чтобы все всё равно чокнулись.' },
+        { id: 34, cat: 'Диверсия', text: 'Дважды за вечер с серьёзным видом вставить в речь перевранную пословицу (например, «кто рано встаёт, тот всех бесит»).' },
+        { id: 35, cat: 'Диверсия', text: 'Минимум две минуты с серьёзным лицом отстаивать абсурдный тезис (например, что голуби — это дроны), пока с тобой не начнут спорить.' },
+        { id: 36, cat: 'Диверсия', text: 'Во время разговора всучить кому-нибудь в руку мелкий предмет со стола (ложку, конфету, салфетку), чтобы человек машинально взял его.' },
+        { id: 37, cat: 'Диверсия', text: 'Сделать вид, что забыл простое слово (вилка, салфетка, бокал) и описать его жестами или синонимами, пока тебе не подскажут.' },
+        { id: 38, cat: 'Диверсия', text: 'Трижды за вечер сделать одному и тому же человеку абсолютно одинаковый комплимент слово в слово, меняя только повод или интонацию.' },
+        { id: 39, cat: 'Диверсия', text: 'На полном серьёзе рассказать выдуманную «новогоднюю традицию» другой страны так, чтобы в неё поверили.' },
+        { id: 40, cat: 'Диверсия', text: 'Дважды за вечер обратиться к одному и тому же гостю по имени-отчеству в обычном бытовом вопросе («Передайте, пожалуйста, хлеб...»), не рассмеявшись.' }
+      ];
+
+      /* =========================================================
+         2. SEEDED PRNG (FNV-1a -> Mulberry32) & ZERO-DUPLICATE DEAL
+         ========================================================= */
+      function fnv1a(str) {
+        let h = 2166136261 >>> 0;
+        for (let i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 16777619) >>> 0;
+        }
+        return h >>> 0;
+      }
+
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a = (a + 0x6d2b79f5) >>> 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      function fisherYates(arr, rng) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(rng() * (i + 1));
+          const tmp = a[i];
+          a[i] = a[j];
+          a[j] = tmp;
+        }
+        return a;
+      }
+
+      // Shuffle each of 4 categories independently, interleave [A0,B0,C0,D0,A1,B1,C1,D1,...]
+      // Deal 3 unique cards to player i (0..5): deck[i*3], deck[i*3+1], deck[i*3+2]
+      function getPlayerCards(code, playerIndex) {
+        const cleanCode = (code || '2027').trim().toUpperCase() || '2027';
+        const rng = mulberry32(fnv1a(cleanCode));
+
+        const buckets = CATEGORIES.map((cat) => {
+          const ids = MISSIONS.filter((m) => m.cat === cat).map((m) => m.id);
+          return fisherYates(ids, rng);
+        });
+
+        const interleaved = [];
+        for (let k = 0; k < 10; k++) {
+          for (let c = 0; c < 4; c++) {
+            interleaved.push(buckets[c][k]);
+          }
+        }
+
+        const base = playerIndex * 3;
+        return [interleaved[base], interleaved[base + 1], interleaved[base + 2]];
+      }
+
+      /* =========================================================
+         3. APP STATE & PERSISTENCE
+         ========================================================= */
+      let partyCode = '2027';
+      let currentPlayerIdx = null;
+      let state = null;
+      let pendingCardIdx = null;
+      let undoSnapshot = null;
+      let toastTimer = null;
+
+      function storageKey(code, playerIndex) {
+        return 'sm2027_v3_' + code + '_' + playerIndex;
+      }
+
+      function loadState(code, playerIndex) {
+        try {
+          const raw = localStorage.getItem(storageKey(code, playerIndex));
+          return raw ? JSON.parse(raw) : null;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function saveState() {
+        if (currentPlayerIdx === null || !state) return;
+        try {
+          localStorage.setItem(storageKey(partyCode, currentPlayerIdx), JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      function createFreshState(code, playerIndex) {
+        const [c0, c1, c2] = getPlayerCards(code, playerIndex);
+        return {
+          active: [c0, c1],
+          reserve: c2,
+          completed: [],
+          skipped: [],
+          caught: [],
+          accusations: []
+        };
+      }
+
+      /* =========================================================
+         4. HELPERS & SCORE
+         ========================================================= */
+      function getMission(id) {
+        return MISSIONS.find((m) => m.id === id);
+      }
+
+      function plural(n, one, few, many) {
+        const abs = Math.abs(n) % 100;
+        const n1 = abs % 10;
+        if (abs > 10 && abs < 20) return many;
+        if (n1 > 1 && n1 < 5) return few;
+        if (n1 === 1) return one;
+        return many;
+      }
+
+      function calcScores(st) {
+        const confirmedCount = st.completed.filter((item) => item.confirmed).length;
+        const missionPts = confirmedCount * 2;
+        let accPts = 0;
+        st.accusations.forEach((a) => {
+          accPts += a.success ? 1 : -1;
+        });
+        return {
+          confirmedCount,
+          missionPts,
+          accPts,
+          total: missionPts + accPts
+        };
+      }
+
+      function formatSigned(n) {
+        if (n > 0) return '+' + n;
+        if (n < 0) return '−' + Math.abs(n);
+        return '0';
+      }
+
+      function showScreen(id) {
+        ['screen-start', 'screen-game', 'screen-results'].forEach((s) => {
+          document.getElementById(s).classList.toggle('hidden', s !== id);
+        });
+      }
+
+      function closeAllModals() {
+        document.querySelectorAll('.modal-backdrop').forEach((m) => m.classList.add('hidden'));
+      }
+
+      function openModal(id) {
+        closeAllModals();
+        document.getElementById(id).classList.remove('hidden');
+      }
+
+      function showToast(msg, allowUndo) {
+        const el = document.getElementById('toast');
+        const txt = document.getElementById('toast-msg');
+        const btn = document.getElementById('toast-undo');
+
+        txt.textContent = msg;
+        btn.classList.toggle('hidden', !allowUndo);
+        el.classList.add('show');
+
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.remove('show');
+          undoSnapshot = null;
+        }, allowUndo ? 6000 : 2500);
+      }
+
+      function copyText(text, successMsg) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        let ok = false;
+        try {
+          ok = document.execCommand('copy');
+        } catch (e) {}
+        document.body.removeChild(ta);
+
+        if (ok) {
+          showToast(successMsg, false);
+        } else if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(
+            () => showToast(successMsg, false),
+            () => showToast('Не удалось скопировать', false)
+          );
+        } else {
+          showToast('Не удалось скопировать', false);
+        }
+      }
+
+      /* =========================================================
+         5. SNOW CANVAS ANIMATION
+         ========================================================= */
+      function initSnowCanvas() {
+        const canvas = document.getElementById('snow-canvas');
+        const ctx = canvas.getContext('2d');
+        let width = 0;
+        let height = 0;
+        let flakes = [];
+
+        function resize() {
+          width = canvas.width = window.innerWidth;
+          height = canvas.height = window.innerHeight;
+          const count = Math.min(48, Math.max(24, Math.floor(width / 12)));
+          flakes = Array.from({ length: count }, () => ({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            r: 0.9 + Math.random() * 2.1,
+            vy: 0.28 + Math.random() * 0.55,
+            vx: (Math.random() - 0.5) * 0.25,
+            alpha: 0.2 + Math.random() * 0.45
+          }));
+        }
+
+        function tick() {
+          ctx.clearRect(0, 0, width, height);
+          for (let i = 0; i < flakes.length; i++) {
+            const f = flakes[i];
+            f.y += f.vy;
+            f.x += f.vx;
+            if (f.y > height + 4) {
+              f.y = -4;
+              f.x = Math.random() * width;
+            }
+            if (f.x > width + 4) f.x = -4;
+            if (f.x < -4) f.x = width + 4;
+
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(255, 255, 255, ' + f.alpha + ')';
+            ctx.fill();
+          }
+          requestAnimationFrame(tick);
+        }
+
+        window.addEventListener('resize', resize);
+        resize();
+        tick();
+      }
+
+      /* =========================================================
+         6. RENDER: START SCREEN
+         ========================================================= */
+      function renderStart() {
+        showScreen('screen-start');
+        document.getElementById('party-code-badge').textContent = partyCode;
+        document.getElementById('input-party-code').value = partyCode;
+
+        const grid = document.getElementById('players-grid');
+        grid.innerHTML = '';
+
+        PLAYERS.forEach((name, idx) => {
+          const saved = loadState(partyCode, idx);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'player-btn';
+
+          let scoreBadge = '';
+          if (saved) {
+            const hasActivity =
+              saved.completed.length > 0 ||
+              saved.skipped.length > 0 ||
+              saved.caught.length > 0 ||
+              saved.accusations.length > 0 ||
+              saved.reserve === null;
+            if (hasActivity) {
+              const sc = calcScores(saved).total;
+              scoreBadge = '<span class="player-btn-score">' + sc + ' б.</span>';
+            }
+          }
+
+          btn.innerHTML = '<span class="player-btn-name">' + name + '</span>' + scoreBadge;
+          btn.addEventListener('click', () => selectPlayer(idx));
+          grid.appendChild(btn);
+        });
+      }
+
+      function selectPlayer(idx) {
+        currentPlayerIdx = idx;
+        state = loadState(partyCode, idx) || createFreshState(partyCode, idx);
+        saveState();
+        renderGame();
+      }
+
+      /* =========================================================
+         7. RENDER: PLAYER GAME SCREEN
+         ========================================================= */
+      function renderGame() {
+        showScreen('screen-game');
+        const sc = calcScores(state);
+
+        document.getElementById('label-player-name').textContent = PLAYERS[currentPlayerIdx];
+
+        const reservePill = document.getElementById('reserve-pill');
+        const reserveLabel = document.getElementById('reserve-label');
+        if (state.reserve !== null) {
+          reservePill.classList.remove('used');
+          reserveLabel.textContent = 'Запасная миссия: есть (1)';
+        } else {
+          reservePill.classList.add('used');
+          reserveLabel.textContent = 'Запасная миссия: использована';
+        }
+
+        const scoreEl = document.getElementById('score-display');
+        scoreEl.textContent = 'Счёт: ' + sc.total;
+        scoreEl.classList.toggle('negative', sc.total < 0);
+
+        const stack = document.getElementById('cards-stack');
+        stack.innerHTML = '';
+
+        if (state.active.length > 0) {
+          state.active.forEach((missionId, idx) => {
+            const m = getMission(missionId);
+            const card = document.createElement('div');
+            card.className = 'mission-card';
+            card.innerHTML =
+              '<div class="mission-cat">' + m.cat + '</div>' +
+              '<div class="mission-text">' + m.text + '</div>' +
+              '<div class="card-actions">' +
+                '<button type="button" class="btn-done">✓ Готово</button>' +
+                '<button type="button" class="btn-more" aria-label="Пропустить или спалился">✕</button>' +
+              '</div>';
+
+            card.querySelector('.btn-done').addEventListener('click', () => handleComplete(idx));
+            card.querySelector('.btn-more').addEventListener('click', () => openCardSheet(idx));
+            stack.appendChild(card);
+          });
+        } else if (state.completed.length === 2 && state.reserve !== null) {
+          // 3rd Bonus Mission available!
+          const bonusCard = document.createElement('div');
+          bonusCard.className = 'special-card';
+          bonusCard.innerHTML =
+            '<div class="special-emoji">🎉</div>' +
+            '<div class="special-title">Обе миссии выполнены!</div>' +
+            '<p class="special-desc">Можно остановиться или взять 3-ю бонусную миссию за +2 балла.</p>' +
+            '<button type="button" class="btn-gold">Взять 3-ю миссию</button>';
+          bonusCard.querySelector('button').addEventListener('click', handleTakeBonus);
+          stack.appendChild(bonusCard);
+        } else {
+          // All missions played
+          const finCard = document.createElement('div');
+          finCard.className = 'special-card finished';
+          finCard.innerHTML =
+            '<div class="special-emoji">🥂</div>' +
+            '<div class="special-title">Все миссии на вечер отыграны</div>' +
+            '<p class="special-desc">Дождись подведения итогов за столом или проверь свой счёт.</p>' +
+            '<button type="button" class="btn-gold">Открыть итоги</button>';
+          finCard.querySelector('button').addEventListener('click', renderResults);
+          stack.appendChild(finCard);
+        }
+
+        // Bottom accuse button
+        const left = Math.max(0, 2 - state.accusations.length);
+        const accuseBtn = document.getElementById('btn-open-accuse');
+        accuseBtn.disabled = left === 0;
+        accuseBtn.textContent = left > 0
+          ? '🔍 Разоблачить игрока (осталось ' + left + ' из 2)'
+          : '🔍 Попытки разоблачения кончились';
+      }
+
+      /* =========================================================
+         8. GAME ACTIONS WITH UNDO SNAPSHOT
+         ========================================================= */
+      function snapshot() {
+        undoSnapshot = JSON.parse(JSON.stringify(state));
+      }
+
+      function handleComplete(activeIdx) {
+        const id = state.active[activeIdx];
+        if (!id) return;
+        snapshot();
+        state.active.splice(activeIdx, 1);
+        state.completed.push({ id: id, confirmed: true });
+        saveState();
+        renderGame();
+        showToast('Миссия выполнена (+2)', true);
+      }
+
+      function handleTakeBonus() {
+        if (state.reserve === null) return;
+        snapshot();
+        state.active.push(state.reserve);
+        state.reserve = null;
+        saveState();
+        renderGame();
+        showToast('Бонусная миссия открыта!', true);
+      }
+
+      function openCardSheet(activeIdx) {
+        pendingCardIdx = activeIdx;
+        const skipTitle = document.getElementById('skip-opt-title');
+        const skipSub = document.getElementById('skip-opt-sub');
+        const skipBtn = document.getElementById('btn-card-skip');
+
+        if (state.reserve !== null) {
+          skipBtn.className = 'sheet-option gold';
+          skipTitle.textContent = '🔄 Пропустить и взять 3-ю';
+          skipSub.textContent = 'Эта миссия уйдёт в пропуск, сразу откроется запасная';
+        } else {
+          skipBtn.className = 'sheet-option';
+          skipTitle.textContent = '⏭️ Пропустить (0 баллов)';
+          skipSub.textContent = 'Запасная миссия уже использована — замены не будет';
+        }
+        openModal('modal-card');
+      }
+
+      function handleSkipCard() {
+        if (pendingCardIdx === null) return;
+        const id = state.active[pendingCardIdx];
+        if (!id) return;
+        snapshot();
+        state.skipped.push(id);
+
+        if (state.reserve !== null) {
+          state.active[pendingCardIdx] = state.reserve;
+          state.reserve = null;
+          pendingCardIdx = null;
+          closeAllModals();
+          saveState();
+          renderGame();
+          showToast('Взята 3-я миссия', true);
+        } else {
+          state.active.splice(pendingCardIdx, 1);
+          pendingCardIdx = null;
+          closeAllModals();
+          saveState();
+          renderGame();
+          showToast('Миссия пропущена (0)', true);
+        }
+      }
+
+      function handleCaughtCard() {
+        if (pendingCardIdx === null) return;
+        const id = state.active[pendingCardIdx];
+        if (!id) return;
+        snapshot();
+        state.caught.push(id);
+        state.active.splice(pendingCardIdx, 1);
+        pendingCardIdx = null;
+        closeAllModals();
+        saveState();
+        renderGame();
+        showToast('Тебя спалили (0)', true);
+      }
+
+      function handleAccuse(isSuccess) {
+        if (state.accusations.length >= 2) return;
+        snapshot();
+        state.accusations.push({ success: isSuccess });
+        closeAllModals();
+        saveState();
+        renderGame();
+        showToast(isSuccess ? 'Угадал! (+1 балл)' : 'Ошибка (−1 балл)', true);
+      }
+
+      /* =========================================================
+         9. RENDER: RESULTS SCREEN
+         ========================================================= */
+      function renderResults() {
+        showScreen('screen-results');
+        const sc = calcScores(state);
+
+        document.getElementById('res-player-name').textContent = PLAYERS[currentPlayerIdx];
+
+        const bigEl = document.getElementById('res-score-big');
+        bigEl.textContent = sc.total + ' ' + plural(sc.total, 'балл', 'балла', 'баллов');
+        bigEl.classList.toggle('negative', sc.total < 0);
+
+        document.getElementById('res-breakdown').textContent =
+          'Миссии: +' + sc.missionPts + '  •  Разоблачения: ' + formatSigned(sc.accPts);
+
+        const list = document.getElementById('res-completed-list');
+        list.innerHTML = '';
+
+        if (state.completed.length === 0) {
+          list.innerHTML =
+            '<div style="text-align:center; padding:18px; color:var(--muted); font-size:14px; background:var(--glass); border-radius:var(--radius-lg); border:1px solid var(--border-soft);">Пока нет выполненных миссий</div>';
+        } else {
+          state.completed.forEach((entry, idx) => {
+            const m = getMission(entry.id);
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'result-card' + (entry.confirmed ? '' : ' unconfirmed');
+            btn.innerHTML =
+              '<span class="r-mark">' + (entry.confirmed ? '✓' : '✕') + '</span>' +
+              '<span class="r-text">' + m.text + '</span>' +
+              '<span class="r-pts">' + (entry.confirmed ? '+2' : '0') + '</span>';
+            btn.addEventListener('click', () => {
+              state.completed[idx].confirmed = !state.completed[idx].confirmed;
+              saveState();
+              renderResults();
+            });
+            list.appendChild(btn);
+          });
+        }
+
+        // Skipped & Caught list
+        const otherWrap = document.getElementById('res-other-wrap');
+        const otherList = document.getElementById('res-other-list');
+        otherList.innerHTML = '';
+
+        const others = [
+          ...state.skipped.map((id) => ({ id, type: 'skipped', label: 'Пропуск' })),
+          ...state.caught.map((id) => ({ id, type: 'caught', label: 'Спалили' }))
+        ];
+
+        if (others.length > 0) {
+          otherWrap.classList.remove('hidden');
+          others.forEach((item) => {
+            const m = getMission(item.id);
+            const row = document.createElement('div');
+            row.className = 'muted-item';
+            row.innerHTML =
+              '<span class="muted-tag ' + item.type + '">' + item.label + '</span>' +
+              '<span>' + m.text + '</span>';
+            otherList.appendChild(row);
+          });
+        } else {
+          otherWrap.classList.add('hidden');
+        }
+      }
+
+      /* =========================================================
+         10. MASK MODE LIVE CLOCK
+         ========================================================= */
+      function updateMaskClock() {
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        const ss = String(now.getSeconds()).padStart(2, '0');
+        document.getElementById('mask-time').textContent = hh + ':' + mm + ':' + ss;
+        try {
+          document.getElementById('mask-date').textContent = now.toLocaleDateString('ru-RU', {
+            weekday: 'long',
+            day: 'numeric',
+            month: 'long'
+          });
+        } catch (e) {}
+      }
+
+      /* =========================================================
+         11. EVENT BINDINGS & INIT
+         ========================================================= */
+      function bindEvents() {
+        // Close modals on backdrop or close buttons
+        document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+          btn.addEventListener('click', closeAllModals);
+        });
+        document.querySelectorAll('.modal-backdrop').forEach((bg) => {
+          bg.addEventListener('click', (e) => {
+            if (e.target === bg) closeAllModals();
+          });
+        });
+
+        // Start screen
+        document.getElementById('btn-start-rules').addEventListener('click', () => openModal('modal-rules'));
+        document.getElementById('btn-toggle-party').addEventListener('click', () => {
+          const body = document.getElementById('party-accordion-body');
+          const chev = document.getElementById('party-chevron');
+          const isHidden = body.classList.toggle('hidden');
+          chev.textContent = isHidden ? '▾' : '▴';
+        });
+
+        document.getElementById('btn-save-code').addEventListener('click', () => {
+          const val = document.getElementById('input-party-code').value.trim().toUpperCase();
+          partyCode = val || '2027';
+          renderStart();
+          showToast('Код партии: ' + partyCode, false);
+        });
+
+        document.getElementById('btn-copy-invite').addEventListener('click', () => {
+          const base = window.location.origin && window.location.origin !== 'null'
+            ? window.location.origin + window.location.pathname
+            : window.location.href.split('?')[0];
+          const url = base + '?code=' + encodeURIComponent(partyCode);
+          copyText(url, 'Ссылка для гостей скопирована');
+        });
+
+        // Game screen header & actions
+        document.getElementById('btn-switch-player').addEventListener('click', () => {
+          currentPlayerIdx = null;
+          state = null;
+          renderStart();
+        });
+        document.getElementById('btn-game-rules').addEventListener('click', () => openModal('modal-rules'));
+        document.getElementById('btn-open-results').addEventListener('click', renderResults);
+
+        // Mask mode
+        document.getElementById('btn-mask').addEventListener('click', () => {
+          updateMaskClock();
+          document.getElementById('mask-overlay').classList.remove('hidden');
+        });
+        document.getElementById('mask-overlay').addEventListener('click', () => {
+          document.getElementById('mask-overlay').classList.add('hidden');
+        });
+
+        // Card & Accuse modals
+        document.getElementById('btn-card-skip').addEventListener('click', handleSkipCard);
+        document.getElementById('btn-card-caught').addEventListener('click', handleCaughtCard);
+        document.getElementById('btn-open-accuse').addEventListener('click', () => openModal('modal-accuse'));
+        document.getElementById('btn-accuse-success').addEventListener('click', () => handleAccuse(true));
+        document.getElementById('btn-accuse-fail').addEventListener('click', () => handleAccuse(false));
+
+        // Undo toast
+        document.getElementById('toast-undo').addEventListener('click', () => {
+          if (!undoSnapshot) return;
+          state = undoSnapshot;
+          undoSnapshot = null;
+          saveState();
+          document.getElementById('toast').classList.remove('show');
+          renderGame();
+        });
+
+        // Results screen actions
+        document.getElementById('btn-back-to-game').addEventListener('click', renderGame);
+        document.getElementById('btn-copy-score').addEventListener('click', () => {
+          const sc = calcScores(state);
+          const text =
+            '🎄 ' + PLAYERS[currentPlayerIdx] + ' — ' + sc.total + ' ' +
+            plural(sc.total, 'балл', 'балла', 'баллов') +
+            ' (миссии: ' + sc.confirmedCount + ', разоблачения: ' + formatSigned(sc.accPts) + ')';
+          copyText(text, 'Счёт скопирован в чат');
+        });
+
+        document.getElementById('btn-open-reset').addEventListener('click', () => openModal('modal-reset'));
+        document.getElementById('btn-confirm-reset').addEventListener('click', () => {
+          state = createFreshState(partyCode, currentPlayerIdx);
+          saveState();
+          closeAllModals();
+          renderGame();
+          showToast('Прогресс сброшен', false);
+        });
+      }
+
+      window.onload = function () {
+        initSnowCanvas();
+        updateMaskClock();
+        setInterval(updateMaskClock, 1000);
+
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const urlCode = params.get('code');
+          if (urlCode && urlCode.trim()) {
+            partyCode = urlCode.trim().toUpperCase().slice(0, 12);
+          }
+        } catch (e) {}
+
+        bindEvents();
+        renderStart();
+      };
+    })();
+  </script>
+</body>
+</html>
+```
