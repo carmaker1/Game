@@ -75,7 +75,7 @@ h1{font-size:clamp(2rem,7.6vw,4.35rem);letter-spacing:-.03em;text-shadow:0 3px 1
 #portrait .avatar{width:62px}
 .agent>div:nth-child(2){min-width:0;overflow-wrap:anywhere}
 .agent small{display:block;overflow-wrap:anywhere;letter-spacing:.04em;margin-top:3px}
-.agent .pill,#left,.meta span:last-child{margin-left:auto}
+.agent .pill,.meta span:last-child{margin-left:auto}
 #points{white-space:nowrap;font-size:1rem}
 #cards{display:grid;gap:14px}
 .panel{padding:21px 23px;border-radius:20px}
@@ -86,12 +86,23 @@ h1{font-size:clamp(2rem,7.6vw,4.35rem);letter-spacing:-.03em;text-shadow:0 3px 1
 .bad{background:#512e45;color:#ffc1bf;border-color:#e2869066}
 .soft,.more,.choice{background:#abcaff10;color:#e3efff;border:1px solid var(--line)}
 .more{width:56px;flex:none}
-.card .good,#accuse button,.choice{flex:1}
-#accuse{margin-top:16px;background:linear-gradient(135deg,#102543fa,#0c203afc)}
-#accuse p{font-size:.92rem;margin:8px 0 16px}
-#accuse .icon{color:var(--gold)}
-#accuse button{padding-inline:6px}
-#left{font-size:.86rem}
+.card .good,.choice{flex:1}
+#final-box{margin:4px 0 16px;padding:14px 15px;border:1px solid #ffd78270;border-radius:17px;background:#0b1c3659}
+#final-box h3,#final-box .icon,#round b,#decision b{color:var(--gold)}
+#final-box p,#round p,#decision p{margin:8px 0 0;font-size:.94rem}
+#final-box button{margin-top:12px;width:100%}
+#targets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 16px}
+#targets button{justify-content:flex-start;padding:7px;gap:7px}
+#targets .avatar{width:34px}
+#targets button[aria-pressed=true]{background:#244858;color:var(--gold);border-color:var(--gold)}
+#round h3{margin-top:18px}
+#round .row{margin-top:14px}
+#round .row button{flex:1;padding:10px 6px}
+#decision .total{background:#0b1c3677;border-radius:15px;padding:16px;margin-top:12px}
+#final-box .final-result{color:var(--mint);font-size:1.04rem}
+#round .example{padding:10px 14px;border-left:3px solid var(--gold);background:#132740;border-radius:0 12px 12px 0}
+#decision .outcome{font-size:1.3rem;font-weight:bold;color:var(--gold)}
+@media(max-width:365px){#targets button{font-size:.84rem}#targets .avatar{width:25px}}
 .footnote{margin:18px auto;text-align:center;font-size:.86rem;color:#edf4ff;background:#0b1c36d9;border-radius:16px;padding:8px 14px;width:fit-content}
 #pending{width:100%;margin-top:14px;background:#142742f5;color:var(--gold);padding:13px;border:1px solid #f5ca6d70}
 .center{text-align:center}
@@ -170,8 +181,6 @@ li::marker,li b,.total h2,.entry strong{color:var(--gold)}
  #portrait .avatar{width:38px}
  .pill{font-size:.84rem;gap:6px;padding:8px 10px}
  .panel{padding:14px}
- #accuse button{font-size:.85rem}
- #left{font-size:.78rem}
  #code{max-width:24vw}
  #toast{font-size:.84rem;gap:3px;padding-inline:10px}
 }
@@ -409,11 +418,6 @@ dialog.compat[open]{position:fixed;left:50%;top:50%;transform:translate(-50%,-50
   </header>
   <div id="cards"></div>
   <button id="pending" class="panel" hidden></button>
-  <section class="panel" id="accuse">
-   <div class="row"><svg aria-hidden="true" class="icon"><use href="#i-find"/></svg><h3>Разоблачения</h3><small id="left"></small></div>
-   <p>Угадай чужое задание и отметь результат.</p>
-   <div class="row"><button id="hit" class="good">Попадание +1</button><button id="miss" class="bad">Промах −1</button></div>
-  </section>
   <p class="footnote" id="saved"></p>
  </section>
 </main>
@@ -436,25 +440,64 @@ dialog.compat[open]{position:fixed;left:50%;top:50%;transform:translate(-50%,-50
    <ol>
     <li><b>Открой свои миссии.</b> Все заходят по одной ссылке со своих телефонов. Выбери только своё имя. У тебя два задания и одно запасное.</li>
     <li><b>Действуй незаметно.</b> Прямые просьбы запрещены. Пусть всё произойдёт само собой. Если задание не подходит, его можно один раз заменить запасным через «•••».</li>
-    <li><b>Разоблачай других.</b> Назови суть чужого задания. Есть две попытки за вечер. Угадал — получаешь +1, ошибся — теряешь 1 балл. Если тебя раскрыли, выбери «•••» и «Меня раскрыли». Эта миссия сгорает.</li>
+    <li><b>Копи догадки до финала.</b> Если заметишь что-то странное, запомни это. Пока игра идёт, не пытайся угадать задание вслух.</li>
     <li><b>Найди свидетеля.</b> Нажми «Выполнено». Когда хотя бы один гость подтвердит, что помнит этот момент, засчитай миссию в «Итогах» за +2 балла. Если подтвердить некому, выбери «Не считать».</li>
     <li><b>Открой бонус.</b> Когда обе первые миссии засчитаны, неиспользованную запасную можно взять как третью. Для этого можно подтвердить миссии до финала.</li>
-    <li><b>Сравните результаты.</b> В оговорённое время откройте «Итоги», проверьте миссии и зачитайте баллы или скопируйте их в чат. Выигрывает тот, у кого больше баллов.</li>
+    <li><b>Сыграйте финал.</b> Когда все готовы закончить, откройте «Итоги» → «Финальный раунд». У каждого одна попытка. По очереди назовите одного игрока и конкретное задание, которое он, по-вашему, выполнял. Сначала выслушайте все версии, не подтверждая их.</li>
+    <li><b>Раскройте миссии.</b> Теперь по очереди прочитайте свои задания. Если ты угадал суть чужой миссии, отметь у себя +1 балл. За промах получаешь 0. У другого игрока все заработанные баллы остаются.</li>
+    <li><b>Сравните итоги.</b> Проверьте отмеченные миссии и назовите свой счёт или отправьте его в чат. Побеждает тот, у кого больше баллов. Максимум за вечер — 7.</li>
    </ol>
-   <p>Счёт и отметки хранятся в этом браузере. На других телефонах они не обновляются. При разоблачении каждый отмечает результат у себя.</p>
+   <p>Результаты сохраняются отдельно в браузере каждого игрока. Договоритесь о начале финала вслух.</p>
    <button data-close class="primary">Понятно</button>
   </section>
   <section id="options" hidden>
    <p id="task"></p>
-   <button class="bad" id="caught"><svg aria-hidden="true" class="icon"><use href="#i-close"/></svg> Меня раскрыли · 0 баллов</button>
    <button class="soft" id="swap"><svg aria-hidden="true" class="icon"><use href="#i-swap"/></svg> Заменить запасной</button>
    <p id="swap-info"></p><button class="plain" data-close>Отмена</button>
   </section>
   <section id="summary" hidden>
    <div class="total"><h2 id="score"></h2><p id="breakdown"></p></div>
+   <section id="final-box">
+    <div class="row"><svg class="icon" aria-hidden="true"><use href="#i-find"/></svg><h3>Финальный раунд</h3></div>
+    <p id="final-state"></p>
+    <button id="begin-final" class="soft">Перейти к финалу</button>
+   </section>
    <div id="review"></div>
    <button id="copy" class="primary"><svg aria-hidden="true" class="icon"><use href="#i-copy"/></svg> Скопировать результат</button>
    <button id="reset" class="plain danger">Сбросить мой прогресс</button>
+  </section>
+  <section id="start-final" hidden>
+   <p>Все закончили выполнять миссии? Только тогда переходите к догадкам.</p>
+   <ol>
+    <li>Каждый по очереди называет одну версию вслух. Пока все не высказались, не раскрывайте свои задания.</li>
+    <li>Теперь прочитайте свои миссии и проверьте догадки.</li>
+    <li>Каждый отмечает свой результат на своём телефоне. Угадал — +1 балл. Промах — 0. Чужой счёт не меняется.</li>
+   </ol>
+   <button id="begin-guess" class="primary">Все готовы, начинаем</button>
+   <button id="not-yet" class="plain">Ещё играем</button>
+  </section>
+  <section id="round" hidden>
+   <h3>1. Выбери другого игрока</h3>
+   <div id="targets"></div>
+   <h3>2. Скажи свою версию вслух</h3>
+   <p class="example">«Думаю, тебе нужно было уговорить кого-нибудь показать фото своего кота».</p>
+   <h3>3. Проверь догадку</h3>
+   <p>Дождитесь всех версий. Потом пусть каждый прочитает свои задания. Достаточно угадать суть.</p>
+   <button id="my-hand" class="soft">Посмотреть свои задания</button>
+   <p id="pick-label" aria-live="polite"></p>
+   <div class="row"><button id="hit" class="good" disabled>Угадал · +1</button><button id="miss" class="soft" disabled>Промах · 0</button></div>
+   <button id="round-back" class="plain">К итогам</button>
+  </section>
+  <section id="hand" hidden>
+   <p>Зачитай свои задания, только когда все уже назвали версии.</p>
+   <div id="hand-list"></div>
+   <button class="primary" id="hand-back">К догадке</button>
+  </section>
+  <section id="decision" hidden>
+   <p>Это единственная попытка за вечер. Проверь результат перед сохранением.</p>
+   <div class="total"><p id="about-guess"></p><div class="outcome" id="outcome"></div></div>
+   <button class="primary" id="confirm-final">Сохранить результат</button>
+   <button class="plain" id="rethink">Назад</button>
   </section>
   <section id="erase" hidden><p id="erase-info"></p>
    <button id="erase-yes" class="bad">Сбросить прогресс</button>
@@ -631,7 +674,7 @@ const hosted = /^https?:$/.test(location.protocol);
 let code = sanitizeCode(new URL(location.href).searchParams.get('code'));
 let player = null, selected = null, state = null, target = null;
 let snapshot = null, toastTimer, noteTimer, clockTimer, busy = false, cooldown = 0;
-let saved = true;
+let saved = true, guessedPlayer = null, guessHit = null;
 
 function sanitizeCode(value) {
   const clean = String(value || '').trim().toUpperCase().slice(0,12)
@@ -641,15 +684,25 @@ function sanitizeCode(value) {
 function key(i = player) { return STORAGE_STATE_PREFIX + code + '_' + i; }
 function fresh(i) {
   const [a,b,reserve] = dealAllPlayers(code)[i];
-  return {active:[a,b], reserve, completed:[], skipped:[], caught:[], accusations:[]};
+  return {active:[a,b], reserve, completed:[], skipped:[], finalGuess:null};
 }
-// Accept existing v9 records and reject malformed or mixed hands.
+// Keep the same deal and completed tasks. Old penalties and accusations do not count.
+function migrate(s) {
+  if (s && !('finalGuess' in s) && Array.isArray(s.active) && Array.isArray(s.caught) && Array.isArray(s.accusations)) {
+    s.active.push(...s.caught);
+    delete s.caught;
+    delete s.accusations;
+    s.finalGuess=null;
+  }
+  return s;
+}
 function valid(s,i) {
-  if (!s || !['active','completed','skipped','caught','accusations'].every(k => Array.isArray(s[k]))) return false;
-  if (s.active.length>2 || s.skipped.length>1 || s.accusations.length>2 ||
-      !s.accusations.every(a=>a && typeof a.success==='boolean') ||
+  if (!s || !['active','completed','skipped'].every(k => Array.isArray(s[k]))) return false;
+  const g=s.finalGuess;
+  if (g!==null && (!g || !Number.isInteger(g.player) || g.player===i || !PLAYERS[g.player] || typeof g.hit!=='boolean')) return false;
+  if (s.active.length>2 || s.skipped.length>1 ||
       !s.completed.every(c=>c && c.status==='done' && [true,false,null].includes(c.confirmed))) return false;
-  const ids = [...s.active,...s.completed.map(c=>c.id),...s.skipped,...s.caught];
+  const ids = [...s.active,...s.completed.map(c=>c.id),...s.skipped];
   if (s.reserve!==null) ids.push(s.reserve);
   const [a,b,r] = dealAllPlayers(code)[i];
   return ids.length===3 && [a,b,r].every(id=>ids.includes(id)) &&
@@ -674,7 +727,7 @@ function load(i=player) {
   faulty.delete(id);
   if (raw!==null) {
     try {
-      const s=JSON.parse(raw);
+      const s=migrate(JSON.parse(raw));
       if (valid(s,i)) { memory.set(id,raw); return s; }
     } catch {}
     faulty.add(id);
@@ -696,7 +749,7 @@ function signed(n){ return n>0 ? '+'+n : String(n).replace('-','−'); }
 function points(n){ return n+' '+(['баллов','балл','балла','балла','балла'][Math.abs(n)] || 'баллов'); }
 function score(s) {
   const done=s.completed.filter(c=>c.confirmed===true).length;
-  const acc=s.accusations.reduce((sum,a)=>sum+(a.success?1:-1),0);
+  const acc=s.finalGuess && s.finalGuess.hit ? 1 : 0;
   return {done,acc,total:done*2+acc};
 }
 function clearToast() {
@@ -735,7 +788,7 @@ function sync(){
   if (encode(next)!==encode(state)) {
     clearToast();
     state=next;
-    if (sheet.open && (!$('options').hidden || !$('erase').hidden)) sheet.close();
+    if (sheet.open && $('summary').hidden && $('rules').hidden) sheet.close();
     draw();
     toast('Прогресс изменился в другой вкладке');
   }
@@ -770,7 +823,7 @@ function drawLobby(){
   $('party').setAttribute('aria-label','Код партии '+code+'. Изменить код');
   $('players').innerHTML=PLAYERS.map((name,i)=>{
     const s=load(i);
-    const played=s.completed.length+s.caught.length+s.skipped.length+s.accusations.length>0;
+    const played=s.completed.length+s.skipped.length>0 || !!s.finalGuess;
     return '<button class="person'+(played?' has':'')+'" style="--n:'+i+'" data-i="'+i+'" aria-haspopup="dialog" aria-label="'+name+
       (played?', продолжить игру':'')+'">'+avatar(i)+'<span>'+name+'</span></button>';
   }).join('');
@@ -784,6 +837,7 @@ function showLobby(){
   state=null;
   $('cards').textContent='';
   $('review').textContent='';
+  $('hand-list').textContent='';
   $('task').textContent='';
   $('game').hidden=true;
   $('lobby').hidden=false;
@@ -793,6 +847,7 @@ function showLobby(){
 }
 function enter(){
   if (selected===null || busy || performance.now()<cooldown) return;
+  guessedPlayer=guessHit=null;
   player=selected;
   state=load();
   cooldown=performance.now()+300;
@@ -808,7 +863,7 @@ function enter(){
 }
 function draw(){
   warn();
-  const sc=score(state), left=2-state.accusations.length;
+  const sc=score(state);
   $('points').textContent=sc.total+' б.';
   $('saved').textContent=saved?'Прогресс сохраняется в этом браузере':'Прогресс только до обновления страницы';
   const categories=['word','theme','act','spy'];
@@ -818,7 +873,7 @@ function draw(){
       <div class="row meta">${icon(categories[CATEGORIES.indexOf(m.cat)])}<span>${m.cat}</span><span>+2 балла</span></div>
       <p>${m.text}</p>
       <div class="row"><button class="good" data-done="${id}">${icon('tick')} Выполнено</button>
-       <button class="more" data-more="${id}" title="Раскрыли или заменить" aria-label="Действия с миссией «${m.cat}»" aria-haspopup="dialog">${icon('menu')}</button></div>
+       <button class="more" data-more="${id}" title="Замена миссии" aria-label="Действия с миссией «${m.cat}»" aria-haspopup="dialog">${icon('menu')}</button></div>
      </article>`;
   }).join('');
   if (!cards){
@@ -835,8 +890,6 @@ function draw(){
   const n=state.completed.filter(c=>c.confirmed===null).length;
   $('pending').hidden=!n || (!state.active.length && state.reserve!==null && state.completed.length===2);
   $('pending').textContent='Без подтверждения · '+n+'  →  К итогам';
-  $('left').textContent=left?'Осталось '+left+' из 2':'Попыток нет';
-  $('hit').disabled=$('miss').disabled=!left;
   if (sheet.open && !$('summary').hidden) renderScore();
 }
 function finish(id,how){
@@ -846,23 +899,40 @@ function finish(id,how){
     if (how==='swap'){
       if (s.reserve===null) return false;
       s.skipped.push(id); s.active[at]=s.reserve; s.reserve=null;
-    } else {
+    } else if (how==='done') {
       s.active.splice(at,1);
-      if (how==='done') s.completed.push({id,status:'done',confirmed:null});
-      else s.caught.push(id);
-    }
-  },{done:'Подтверди в «Итогах»',caught:'Миссия сгорела · 0 баллов',swap:'Открыта запасная миссия'}[how]);
+      s.completed.push({id,status:'done',confirmed:null});
+    } else return false;
+  },{done:'Подтверди в «Итогах»',swap:'Открыта запасная миссия'}[how]);
 }
-function accuse(success){
-  update(s=>{
-    if (s.accusations.length>=2) return false;
-    s.accusations.push({success});
-  },success?'Попадание · +1 балл':'Промах · −1 балл');
+function renderTargets(){
+  $('targets').innerHTML=PLAYERS.map((name,i)=>i===player?'':
+    '<button class="soft" data-guess="'+i+'" aria-pressed="'+(i===guessedPlayer)+'">'+avatar(i)+name+'</button>').join('');
+  $('hit').disabled=$('miss').disabled=guessedPlayer===null;
+  $('pick-label').textContent=guessedPlayer===null?'Выбери имя выше, чтобы отметить результат.':'Игрок — '+PLAYERS[guessedPlayer];
+}
+function openRound(){
+  sync();
+  if (state.finalGuess) return results();
+  renderTargets();
+  dialog('round','Одна догадка');
+}
+function decide(hit){
+  if (guessedPlayer===null || state.finalGuess || guessedPlayer===player) return;
+  guessHit=hit;
+  $('about-guess').textContent='Игрок — '+PLAYERS[guessedPlayer];
+  $('outcome').textContent=hit?'Верная догадка · +1 балл':'Промах · 0 баллов';
+  dialog('decision','Сохранить догадку?');
 }
 function renderScore(){
   const sc=score(state);
   $('score').textContent=points(sc.total);
-  $('breakdown').textContent='Миссии +'+sc.done*2+' · Разоблачения '+signed(sc.acc);
+  const g=state.finalGuess;
+  $('breakdown').textContent='Миссии +'+sc.done*2+' · Финал '+(g?signed(sc.acc):'впереди');
+  $('final-state').textContent=g?'Игрок — '+PLAYERS[g.player]+'. '+(g.hit?'Угадал · +1 балл':'Промах · 0 баллов'):
+      'Только в конце вечера. Угадай одну чужую миссию и получи +1 балл. За промах штрафа нет.';
+  $('final-state').className=g?'final-result':'';
+  $('begin-final').hidden=!!g;
   let html='<h3>Выполненные миссии</h3>';
   html+=state.completed.length?'<p>Засчитай миссию, если хотя бы один гость помнит этот момент. Выбор можно изменить.</p>':'<p>Пока нет выполненных миссий.</p>';
   state.completed.forEach(c=>{
@@ -871,12 +941,9 @@ function renderScore(){
     <div class="row"><button class="choice" data-id="${c.id}" data-vote="yes" aria-pressed="${c.confirmed===true}">Засчитать</button>
     <button class="choice" data-id="${c.id}" data-vote="no" aria-pressed="${c.confirmed===false}">Не считать</button></div></div>`;
   });
-  for (const [ids,reason] of [[state.caught,'Раскрыли'],[state.skipped,'Пропуск']]){
-    ids.forEach(id=>html+='<div class="entry"><strong>'+reason+' · 0 баллов</strong><p>'+mission(id).text+'</p></div>');
-  }
-  if (state.accusations.length) html+='<h3>Разоблачения</h3>'+state.accusations.map((a,i)=>'<p>Попытка '+(i+1)+' · '+(a.success?'Попадание +1':'Промах −1')+'</p>').join('');
+  state.skipped.forEach(id=>html+='<div class="entry"><strong>Пропуск · 0 баллов</strong><p>'+mission(id).text+'</p></div>');
   $('review').innerHTML=html;
-  $('copy').innerHTML=icon('copy')+(state.completed.some(c=>c.confirmed===null)?' Скопировать текущий счёт':' Скопировать итог');
+  $('copy').innerHTML=icon('copy')+((!g || state.completed.some(c=>c.confirmed===null))?' Скопировать текущий счёт':' Скопировать итог');
 }
 function results(){
   sync();
@@ -981,12 +1048,38 @@ $('cards').onclick=e=>{
     s.active.push(s.reserve); s.reserve=null;
   },'Бонусная миссия открыта');
 };
-for (const how of ['caught','swap']) $(how).onclick=()=>{
+$('swap').onclick=()=>{
   if (busy || performance.now()<cooldown) return;
-  sheet.close(); finish(target,how);
+  sheet.close(); finish(target,'swap');
 };
-$('hit').onclick=()=>accuse(true);
-$('miss').onclick=()=>accuse(false);
+$('begin-final').onclick=()=>{
+  sync();
+  if (!state.finalGuess) dialog('start-final','Пора в финал?');
+};
+$('not-yet').onclick=$('round-back').onclick=results;
+$('begin-guess').onclick=$('rethink').onclick=$('hand-back').onclick=openRound;
+$('targets').onclick=e=>{
+  const b=e.target.closest('[data-guess]');
+  if (!b || state.finalGuess) return;
+  guessedPlayer=+b.dataset.guess;
+  renderTargets();
+};
+$('my-hand').onclick=()=>{
+  const ids=state.completed.map(c=>c.id).concat(state.active);
+  $('hand-list').innerHTML=ids.map(id=>'<div class="entry">'+mission(id).text+'</div>').join('');
+  dialog('hand','Мои задания');
+};
+$('hit').onclick=()=>decide(true);
+$('miss').onclick=()=>decide(false);
+$('confirm-final').onclick=async()=>{
+  if (busy || guessedPlayer===null || guessHit===null || state.finalGuess) return;
+  const guess={player:guessedPlayer,hit:guessHit}, origin=key();
+  await update(s=>{
+    if (s.finalGuess) return false;
+    s.finalGuess=guess;
+  },null,false,false);
+  if (key()===origin && sheet.open && !$('decision').hidden && state.finalGuess) results();
+};
 $('undo').onclick=()=>{
   const item=snapshot;
   if (!item || key()!==item.id || encode(state)!==item.after) { clearToast(); return; }
@@ -1007,7 +1100,7 @@ $('review').onclick=async e=>{
 $('copy').onclick=()=>{
   sync();
   const sc=score(state), n=state.completed.filter(c=>c.confirmed===null).length;
-  copy(PLAYERS[player]+' — '+points(sc.total)+' (засчитано миссий — '+sc.done+', разоблачения '+signed(sc.acc)+')'+
+  copy(PLAYERS[player]+' — '+points(sc.total)+' (миссии +'+sc.done*2+', финал '+(state.finalGuess?signed(sc.acc):'впереди')+')'+
      (n?' · Предварительно, без подтверждения — '+n:''));
 };
 $('reset').onclick=()=>{
@@ -1018,6 +1111,7 @@ $('erase-no').onclick=results;
 $('erase-yes').onclick=()=>{
   if (busy) return;
   sheet.close();
+  guessedPlayer=guessHit=null;
   update(s=>Object.assign(s,fresh(player)),'Прогресс сброшен',false,false);
 };
 try {
